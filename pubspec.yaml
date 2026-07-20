@@ -1,0 +1,117 @@
+# pubspec.yaml es el archivo de configuración central de cualquier
+# proyecto Flutter/Dart: aquí se declara el nombre del proyecto, su
+# versión, y sobre todo la lista de "paquetes" (librerías de código ya
+# hechas por otras personas/empresas, publicadas en el repositorio público
+# pub.dev) que la app necesita para funcionar. Cuando se ejecuta
+# "flutter pub get", esta herramienta lee este archivo y descarga
+# automáticamente cada paquete listado (y sus propias dependencias) a la
+# carpeta local del proyecto.
+name: life360_clone
+description: "Plataforma de seguimiento de ubicación e instantáneas sociales (proyecto académico)."
+# Evita que "flutter pub" intente publicar este proyecto como un paquete
+# público en pub.dev (no es una librería para que otros la usen, es una
+# app final).
+publish_to: 'none'
+# Versión de la app (formato x.y.z+buildNumber): x.y.z es la versión
+# "humana" (se muestra al usuario), y el número después del "+" es el
+# número de compilación interno que usan las tiendas de aplicaciones para
+# distinguir builds.
+version: 1.0.0+1
+
+# Qué versión del propio lenguaje Dart es compatible con este proyecto
+# (entre la 3.3.0 inclusive y la 4.0.0 exclusive).
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+# "dependencies" son los paquetes que la app necesita en TIEMPO DE
+# EJECUCIÓN (van incluidos dentro del APK/IPA final). El símbolo "^" antes
+# del número de versión significa "esta versión o cualquier actualización
+# compatible más nueva" (sigue las reglas de versionado semántico: permite
+# subir de 5.4.4 a 5.9.0, pero no saltar a 6.0.0, que podría traer cambios
+# que rompan el código existente).
+dependencies:
+  # El SDK (kit de desarrollo) del propio Flutter — obligatorio en
+  # cualquier app Flutter, trae todos los widgets base.
+  flutter:
+    sdk: flutter
+  # Paquete de íconos con estilo iOS (CupertinoIcons.*), usado en
+  # core/platform/adaptive.dart para la interfaz adaptativa.
+  cupertino_icons: ^1.0.6
+
+  # Firebase
+  # firebase_core: conecta la app con el proyecto de Firebase en la nube;
+  # es el paquete base que necesitan TODOS los demás servicios de Firebase
+  # para funcionar (ver Firebase.initializeApp() en main.dart).
+  firebase_core: ^3.6.0
+  # firebase_auth: registro, inicio de sesión, cierre de sesión (ver
+  # AuthService).
+  firebase_auth: ^5.3.1
+  # cloud_firestore: la base de datos en tiempo real donde se guarda todo
+  # (usuarios, círculos, lugares, instantáneas, comentarios) — ver
+  # FirestoreService.
+  cloud_firestore: ^5.4.4
+
+  # Estado
+  # provider: el paquete de gestión de estado usado en toda la app (ver
+  # ChangeNotifier/MultiProvider en app.dart y todos los archivos de
+  # providers/).
+  provider: ^6.1.2
+
+  # Mapas y geolocalización
+  # google_maps_flutter: el widget del mapa interactivo de Google (ver
+  # MapScreen, LocationPickerScreen).
+  google_maps_flutter: ^2.9.0
+  # geolocator: acceso al GPS nativo — pedir permisos, leer posición,
+  # calcular distancias (ver LocationService).
+  geolocator: ^13.0.1
+  # geocoding: permitiría convertir coordenadas a direcciones legibles y
+  # viceversa (no se usa activamente en las pantallas actuales, se dejó
+  # instalado por si se necesitara más adelante para mostrar direcciones
+  # en vez de solo coordenadas).
+  geocoding: ^3.0.0
+
+  # Cámara, galería y subida de imágenes (Cloudinary, ver
+  # lib/core/config/cloudinary_config.dart)
+  # image_picker: abre la cámara nativa o la galería de fotos (ver
+  # CameraService).
+  image_picker: ^1.1.2
+  # http: permite hacer peticiones HTTP (usado para subir imágenes a
+  # Cloudinary y para descargar fotos de perfil en MarkerIconService).
+  http: ^1.2.2
+
+  # Utilidades
+  # permission_handler: consulta y solicita permisos del sistema operativo
+  # (cámara, notificaciones, etc.) de forma unificada entre Android e iOS.
+  permission_handler: ^11.3.1
+  # intl: formateo de fechas legibles (ver DateFormat usado en varias
+  # pantallas).
+  intl: ^0.19.0
+  # uuid: genera identificadores únicos aleatorios (usado para los códigos
+  # de invitación de los círculos, ver FirestoreService.createCircle).
+  uuid: ^4.5.1
+  # cached_network_image: muestra imágenes desde una URL con caché
+  # automática en disco, para no volver a descargar la misma foto cada vez
+  # que se muestra.
+  cached_network_image: ^3.4.1
+  # flutter_foreground_task: implementa el "foreground service" de
+  # Android para el rastreo de ubicación en segundo plano con notificación
+  # persistente (ver BackgroundLocationService).
+  flutter_foreground_task: ^10.0.0
+
+# "dev_dependencies" son paquetes que solo se usan DURANTE el desarrollo
+# (pruebas, análisis de código) y NO se incluyen en la app final que
+# descargan los usuarios.
+dev_dependencies:
+  # Herramientas para escribir pruebas automatizadas de Flutter.
+  flutter_test:
+    sdk: flutter
+  # Conjunto de reglas de estilo/calidad de código que usa el comando
+  # "flutter analyze" para detectar problemas comunes (variables sin usar,
+  # convenciones de nombres, etc.).
+  flutter_lints: ^4.0.0
+
+# Configuración específica de Flutter (no de Dart en general).
+flutter:
+  # Habilita el uso de la fuente de íconos de Material Design (Icons.*) en
+  # todo el proyecto.
+  uses-material-design: true

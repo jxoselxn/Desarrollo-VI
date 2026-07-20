@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Info.plist es el equivalente, en iOS, del AndroidManifest.xml de
+     Android: el archivo de configuración nativo que le dice al sistema
+     operativo cómo se llama la app, qué permisos va a pedir y por qué
+     (iOS OBLIGA a explicar el motivo de cada permiso, en un texto que se
+     le muestra al usuario en el diálogo del sistema), y cómo debe
+     comportarse. Es formato "property list" (plist) de Apple: básicamente
+     XML con pares de "key" (nombre) seguido de su valor
+     (string/true/false/array/dict). -->
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<!-- Texto que ve el usuario en el diálogo nativo de iOS al pedir
+	     permiso de ubicación "mientras se usa la app". Apple exige un
+	     texto explicativo real (no genérico) para cada permiso sensible
+	     — sin este texto, la app ni siquiera podría enviarse a la App
+	     Store. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>LifeTrack necesita tu ubicación para mostrarte en el mapa de tu círculo y avisar cuando llegas o sales de un lugar importante.</string>
+	<!-- Mismo concepto, pero para el nivel de permiso "Siempre" (incluye
+	     segundo plano) — el texto que habilita, del lado de iOS, pedir el
+	     acceso necesario para el rastreo tipo Life360. -->
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>LifeTrack puede seguir compartiendo tu ubicación con tu círculo aunque tengas la app en segundo plano.</string>
+	<!-- Texto explicativo para el permiso de cámara. -->
+	<key>NSCameraUsageDescription</key>
+	<string>LifeTrack necesita la cámara para tomar las instantáneas que compartes con tu círculo.</string>
+	<!-- Texto explicativo para el permiso de acceso a la galería de
+	     fotos. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>LifeTrack necesita acceso a tus fotos para elegir una instantánea o una foto de perfil desde la galería.</string>
+	<!-- "UIBackgroundModes" declara EXPLÍCITAMENTE para qué tipo(s) de
+	     tarea esta app tiene permitido seguir ejecutándose en segundo
+	     plano (sin esto, iOS suspende la app casi de inmediato al
+	     minimizarla, sin importar qué permisos de ubicación se hayan
+	     concedido). "location" habilita actualizaciones de ubicación en
+	     segundo plano; "fetch" habilita tareas periódicas cortas en
+	     segundo plano (usado por el plugin de foreground service). -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>fetch</string>
+	</array>
+	<!-- Identificador específico que debe registrarse para poder usar
+	     el sistema de tareas en segundo plano de iOS moderno
+	     (BGTaskScheduler) — lo exige el plugin flutter_foreground_task
+	     para su parte de iOS (aunque, como se documenta en
+	     BackgroundLocationService, el rastreo en segundo plano real de
+	     este proyecto solo se activa en Android; en iOS el sistema
+	     operativo es mucho más restrictivo con esto, dando solo
+	     ejecuciones cortas y esporádicas). -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.pravera.flutter_foreground_task.refresh</string>
+	</array>
+	<!-- Las siguientes claves son configuración estándar generada
+	     automáticamente por Flutter al crear el proyecto (identidad de la
+	     app, nombre visible, orientaciones soportadas, etc.) — no se
+	     tocaron a mano para este proyecto, salvo los permisos y modos de
+	     segundo plano de arriba. Los valores entre "$(...)" son variables
+	     que Xcode reemplaza automáticamente al compilar, tomadas de la
+	     configuración del proyecto. -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Semestral Proyecto</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>semestral_proyecto</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<!-- Configuración de "escenas" de iOS (cómo se maneja la ventana de
+	     la app) — plantilla estándar de Flutter. -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<!-- Orientaciones de pantalla permitidas en iPhone: vertical y ambas
+	     horizontales (no permite "boca abajo" en iPhone). -->
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<!-- En iPad sí se permiten las cuatro orientaciones, incluyendo boca
+	     abajo. -->
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,120 @@
+// Este archivo NO es código Dart ni de la app en sí: es el lenguaje
+// propio de "Firestore Security Rules", que se sube por separado a
+// Firebase (desde la consola web o con "firebase deploy --only
+// firestore:rules") y se ejecuta EN EL SERVIDOR de Firebase, no en el
+// teléfono del usuario. Es la única barrera real de seguridad de la base
+// de datos: como la app Flutter se conecta directamente a Firestore (sin
+// pasar por un servidor propio nuestro), cualquiera con el código de la
+// app podría, en teoría, intentar leer o escribir cualquier cosa —
+// estas reglas son las que deciden, para cada intento de lectura o
+// escritura, si se permite o se rechaza.
+rules_version = '2';
+
+// Reglas de seguridad para el proyecto académico LifeTrack.
+// Nivel de seguridad: "razonable para entrega académica" — todo
+// requiere autenticación y cada quien solo puede escribir lo suyo.
+// Mejora pendiente (fuera de alcance de este entregable): validar
+// membresía real de círculo con get() antes de permitir lectura de
+// places/snapshots de otros usuarios, en vez de solo exigir "estar
+// autenticado".
+// "service cloud.firestore { match /databases/{database}/documents {
+// ... } }" es la estructura obligatoria de cualquier archivo de reglas:
+// dice "estas reglas aplican a la base de datos de Cloud Firestore, a
+// partir de la raíz de sus documentos".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Una "función" propia del lenguaje de reglas (no es Dart): se puede
+    // reutilizar en varias reglas de abajo en vez de repetir la misma
+    // condición una y otra vez. "request.auth" es un objeto que Firestore
+    // llena automáticamente con la identidad de quien está haciendo la
+    // petición (si venía de un usuario con sesión iniciada en Firebase
+    // Authentication) — si no hay sesión, "request.auth" es null.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // ---------- USERS ----------
+    // Cualquier usuario autenticado puede leer perfiles (se necesita
+    // para mostrar nombre/ubicación de los demás miembros del
+    // círculo en el mapa). Solo el dueño puede escribir su propio doc.
+    // "match /users/{uid} { ... }" define las reglas específicas para
+    // cualquier documento dentro de la colección "users" — "{uid}" es una
+    // variable que captura automáticamente el id de cada documento (para
+    // poder compararlo más abajo contra quién hace la petición).
+    match /users/{uid} {
+      // "allow read" cubre tanto una lectura de un documento puntual como
+      // una consulta (where/orderBy) sobre la colección completa.
+      allow read: if isSignedIn();
+      // Solo se puede CREAR un documento de usuario nuevo si el uid del
+      // documento coincide exactamente con el uid de quien está
+      // autenticado — así nadie puede crear un perfil "a nombre de otra
+      // persona".
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      // Mismo criterio para actualizar: solo el propio dueño de ese perfil
+      // puede modificarlo (cambiar su nombre, foto, ubicación, etc.).
+      allow update: if isSignedIn() && request.auth.uid == uid;
+      // Nadie puede borrar un documento de usuario (ni siquiera el propio
+      // dueño) — "if false" significa "nunca permitido", una regla
+      // deliberadamente cerrada.
+      allow delete: if false;
+    }
+
+    // ---------- CIRCLES ----------
+    match /circles/{circleId} {
+      allow read: if isSignedIn();
+      // Solo se puede crear un círculo si quien lo crea se registra a sí
+      // mismo como su "ownerId" (dueño) en los datos del documento nuevo
+      // ("request.resource.data" son los datos que se están intentando
+      // escribir en esta operación).
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      // update cubre tanto "unirse por código" (agrega tu propio uid a
+      // memberIds) como cambios del dueño; se mantiene simple para el
+      // alcance de este proyecto.
+      // Nota: esta regla es intencionalmente permisiva — cualquier
+      // usuario autenticado puede actualizar CUALQUIER campo de
+      // CUALQUIER círculo (no solo agregarse a sí mismo a memberIds), a
+      // cambio de mantener el código simple para un proyecto académico.
+      allow update: if isSignedIn();
+      // Solo el dueño original del círculo puede borrarlo por completo.
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // ---------- PLACES ----------
+    match /places/{placeId} {
+      allow read: if isSignedIn();
+      // Solo se puede crear un lugar si quien lo crea se registra como su
+      // "createdBy".
+      allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
+      // "resource.data" (a diferencia de "request.resource.data") se
+      // refiere a los datos del documento TAL COMO YA EXISTE en la base
+      // de datos ANTES de esta operación — así, para actualizar o
+      // borrar un lugar, se compara contra quién lo creó ORIGINALMENTE,
+      // no contra ningún dato que viniera en la petición actual (eso
+      // sería fácil de falsificar).
+      allow update, delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+    }
+
+    // ---------- SNAPSHOTS ----------
+    match /snapshots/{snapshotId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // ---------- COMMENTS ----------
+    // Comentarios públicos sobre instantáneas o lugares: cualquier
+    // autenticado puede leer/crear; solo el autor puede borrar el
+    // suyo. No se permite editar (se borra y se vuelve a escribir).
+    match /comments/{commentId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      // Nunca se permite editar un comentario ya publicado (por diseño:
+      // si alguien quiere cambiar lo que escribió, debe borrarlo y
+      // escribir uno nuevo, para que quede claro que es un comentario
+      // distinto).
+      allow update: if false;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

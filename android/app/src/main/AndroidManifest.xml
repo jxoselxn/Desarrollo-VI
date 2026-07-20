@@ -1,0 +1,145 @@
+<!-- Este archivo es el "manifiesto" de Android: no es código Dart, es
+     configuración nativa que le dice al sistema operativo Android qué
+     permisos necesita la app, qué componentes tiene (actividades,
+     servicios), y cómo se debe mostrar/lanzar. Se procesa al compilar el
+     APK, y Android lo usa tanto para pedirle permisos al usuario como
+     para saber cómo iniciar la app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- Cada "uses-permission" declara una capacidad que la app necesita del
+     sistema operativo. Declararlo aquí es obligatorio, pero no basta por
+     sí solo para los permisos "peligrosos" (ubicación, cámara,
+     notificaciones): esos además hay que pedirlos en tiempo de ejecución
+     con un diálogo (ver LocationService.ensurePermission y
+     BackgroundLocationService.requestPermissions), Android no los concede
+     automáticamente solo por estar en esta lista. -->
+<!-- Necesario para cualquier comunicación por internet (Firebase,
+     Cloudinary, descargar el mapa de Google). -->
+<uses-permission android:name="android.permission.INTERNET"/>
+<!-- Ubicación de alta precisión (GPS real). -->
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+<!-- Ubicación aproximada (basada en redes WiFi/celulares), como respaldo
+     si la de alta precisión no está disponible. -->
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+<!-- Permite seguir accediendo a la ubicación con la app en segundo plano
+     (minimizada) — el permiso "extra" que hizo posible el seguimiento
+     tipo Life360, más allá del acceso normal "solo mientras se usa". -->
+<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
+<!-- Necesario para tomar fotos con la cámara (instantáneas, foto de
+     perfil, foto de lugar). -->
+<uses-permission android:name="android.permission.CAMERA"/>
+<!-- En Android 13 (API 33) en adelante, mostrar CUALQUIER notificación
+     (incluida la persistente del rastreo en segundo plano) requiere este
+     permiso explícito. -->
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<!-- Permite mantener el procesador parcialmente activo aunque la
+     pantalla esté apagada, para que el rastreo en segundo plano no se
+     detenga apenas se apaga la pantalla del teléfono. -->
+<uses-permission android:name="android.permission.WAKE_LOCK"/>
+<!-- Requeridos por flutter_foreground_task para el servicio en
+     primer plano que mantiene el rastreo de ubicación activo con la
+     app en segundo plano (ver BackgroundLocationService). -->
+<!-- Permiso general para poder correr CUALQUIER "foreground service"
+     (servicio en primer plano) en Android. -->
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<!-- Desde Android 14, además del permiso general de arriba, hay que
+     declarar específicamente PARA QUÉ TIPO de foreground service se va a
+     usar — en este caso, "location" (ubicación). -->
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+<!-- Permite mostrarle al usuario el diálogo nativo para excluir la app de
+     la optimización agresiva de batería (necesario en varios fabricantes,
+     como Samsung, para que el rastreo en segundo plano no se corte solo). -->
+<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <!-- "application" describe la app en sí: su ícono, su nombre visible,
+         y todos sus componentes internos (actividades, servicios). -->
+    <application
+        android:label="semestral_proyecto"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <!-- La API Key de Google Maps para Android. Google Maps la lee
+             automáticamente de aquí (por su "android:name" fijo,
+             "com.google.android.geo.API_KEY") para autorizar que esta
+             app en particular pueda mostrar mapas. Esta clave está
+             restringida en Google Cloud Console por la huella SHA-1 del
+             certificado de firma de la app y por su nombre de paquete —
+             aunque quede visible en el código fuente/APK, solo funciona
+             si la petición viene firmada con ese certificado específico,
+             así que no sirve si alguien la copia para usarla en otra
+             app. -->
+        <meta-data
+    android:name="com.google.android.geo.API_KEY"
+    android:value="${mapsApiKey}"/>
+        <!-- Warning: no cambiar el nombre de este servicio, lo exige
+             flutter_foreground_task tal cual. -->
+        <!-- Declara el "foreground service" nativo (implementado dentro
+             del propio plugin, en Kotlin) que mantiene viva la
+             notificación persistente de rastreo de ubicación.
+             "foregroundServiceType=location" es obligatorio desde
+             Android 10+ para declarar explícitamente qué tipo de trabajo
+             hace este servicio en primer plano.
+             "exported=false" significa que ninguna otra app instalada en
+             el teléfono puede iniciar este servicio directamente — solo
+             esta misma app puede hacerlo. -->
+        <service
+            android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
+        <!-- "activity" es la pantalla principal nativa de Android que
+             aloja toda la interfaz de Flutter — Flutter dibuja su UI
+             DENTRO de esta única Activity nativa (a diferencia de una app
+             Android tradicional con muchas Activities, una por
+             pantalla). -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <!-- Declara que esta Activity es el punto de entrada
+                 principal de la app: aparece en el launcher (pantalla de
+                 inicio) del teléfono y es lo que se abre al tocar el
+                 ícono de la app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <!-- Le dice a las herramientas de Flutter que este proyecto usa
+             el motor de embedding "v2" (la versión moderna de cómo
+             Flutter se integra con Android) — es generado y requerido
+             automáticamente, no se debe tocar a mano. -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <!-- "queries" declara qué apps/servicios externos del sistema esta
+         app tiene permiso de "ver" y consultar — necesario desde Android
+         11 por privacidad (las apps ya no pueden ver automáticamente qué
+         otras apps hay instaladas). Este bloque en particular es
+         generado por el propio Flutter para la función de "seleccionar
+         texto y procesarlo con otra app" del sistema, no algo específico
+         de LifeTrack. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>
